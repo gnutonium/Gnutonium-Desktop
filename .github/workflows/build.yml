@@ -49,7 +49,7 @@ jobs:
             artifacts/*-Gnutonium.zip
             artifacts/*Setup.tar.gz
             artifacts/*.dmg
-            artifacts/*Setup.exe
+            artifacts/*Setup.zip
           compression-level: 0
           if-no-files-found: error
 
@@ -81,7 +81,8 @@ jobs:
           }
           copy_installer *Setup.tar.gz
           copy_installer *.dmg
-          copy_installer *Setup.exe
+          copy_installer *Setup.zip
+          unzip -tq *Setup.zip
           for zip in {linux,macos,windows}-{arm64,x64}-Gnutonium.zip; do
             unzip -tq "$zip"
             cp -- "$zip" ../dist/

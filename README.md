@@ -85,13 +85,15 @@ The first command creates a profile if needed. The status window requires an exi
 
 Run `bun run build` on Linux, macOS or Windows to create **six portable ZIPs** in `artifacts/` plus the native installer for the current machine. Stop the development watcher first to release Electrobun's project lock.
 
-Each ZIP is named `<platform>-<arch>-Gnutonium.zip`. Choose `x64` or `arm64`, extract the entire ZIP and launch the app as shown below. The system webview requirements in [Run locally](#run-locally) still apply. Bun is bundled.
+Each portable ZIP is named `<platform>-<arch>-Gnutonium.zip`. Choose `x64` or `arm64`, extract the entire ZIP and launch the app as shown below. The system webview requirements in [Run locally](#run-locally) still apply. Bun is bundled.
 
 | Platform | Open after extraction         | Native build command    | Installer    |
 | -------- | ----------------------------- | ----------------------- | ------------ |
 | Linux    | `Gnutonium/bin/launcher`      | `bun run build:linux`   | Setup tar.gz |
 | macOS    | `Gnutonium.app`               | `bun run build:macos`   | DMG          |
-| Windows  | `Gnutonium/bin/Gnutonium.exe` | `bun run build:windows` | Setup.exe    |
+| Windows  | `Gnutonium/bin/Gnutonium.exe` | `bun run build:windows` | Setup.zip    |
+
+For the Windows installer, extract the entire `*-Setup.zip` archive and run `Gnutonium-Setup.exe` from the extracted folder. Keep the hidden installer payload next to the executable. The separate `windows-<arch>-Gnutonium.zip` archive runs without installation.
 
 The first full build downloads about 370 MiB of Bun and Electrobun runtimes from their GitHub releases. Subsequent builds reuse `output/runtimes/` and verify the SHA-256 checksums in `scripts/runtimes.json`. The ZIPs use the same bundled application code with each target's native launcher, libraries and Bun executable. Automatic updates are disabled in these archives.
 
