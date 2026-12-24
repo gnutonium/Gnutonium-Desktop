@@ -1,0 +1,13 @@
+.hutch
+build
+artifacts
+output
+.playwright-cli
+.cottontail-tmp
+dist
+coverage
+/gnutella.json
+/downloads.json
+/share-index.json
+/downloads/
+/incomplete/

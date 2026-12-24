@@ -1,0 +1,177 @@
+dialog.terminal {
+  --mint: #71eca9;
+  --muted: #a3bbc2;
+  --divider: #334b56;
+  --mono: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  width: min(820px, 94vw);
+  height: min(544px, 84vh);
+  background: #14252d;
+  color: #e3f0ee;
+  border: 1px solid var(--divider);
+  color-scheme: dark;
+  overflow: hidden;
+  box-shadow: 0 20px 64px #09182150;
+}
+dialog.terminal.expanded {
+  width: 96vw;
+  height: 94vh;
+  max-width: 96vw;
+  max-height: 94vh;
+}
+.terminalWindow {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.terminalBar,
+.terminalState,
+.prompt,
+.shortcuts,
+.matches {
+  display: flex;
+  align-items: center;
+}
+.terminalBar {
+  padding: 10px 14px 10px 22px;
+  background: #1d323c;
+  border-bottom: 1px solid var(--divider);
+}
+.terminalBar > svg {
+  color: var(--mint);
+  margin-right: 10px;
+}
+.terminalState {
+  margin-left: auto;
+  margin-right: 18px;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.terminalState em {
+  box-shadow: none;
+  width: 7px;
+  height: 7px;
+}
+.terminal .icon {
+  color: var(--muted);
+}
+.terminal .icon:hover {
+  color: #fff;
+  background: var(--divider);
+}
+.terminal .icon svg {
+  width: 16px;
+  height: 16px;
+}
+.transcript,
+.prompt,
+.terminalInput [role='alert'],
+.matches {
+  font: 14px/1.6 var(--mono);
+}
+.transcript {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 20px 24px;
+  cursor: text;
+  outline: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.transcript:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--mint);
+}
+.terminal b,
+.terminalWelcome strong {
+  color: var(--mint);
+  font-weight: 600;
+}
+.terminalWelcome {
+  color: var(--muted);
+  margin-bottom: 18px;
+}
+.line.command {
+  margin-top: 15px;
+  color: white;
+}
+.line.command:first-child {
+  margin-top: 0;
+}
+.line.result {
+  color: #d1e2e4;
+}
+.line.event {
+  color: #95b9c5;
+  font-size: 13px;
+}
+.line.error,
+.terminalInput [role='alert'] {
+  color: #ffb397;
+}
+.terminalInput {
+  border-top: 1px solid var(--divider);
+  padding: 12px 17px 15px 24px;
+  background: #192d36;
+}
+.terminalInput [role='alert'],
+.matches {
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+.matches {
+  gap: 10px;
+  flex-wrap: wrap;
+  color: var(--muted);
+}
+.matches .current {
+  color: var(--mint);
+  text-decoration: underline;
+}
+.prompt {
+  align-items: flex-start;
+  gap: 10px;
+}
+.prompt b {
+  line-height: 34px;
+}
+.prompt textarea {
+  flex: 1;
+  min-width: 0;
+  max-height: 18vh;
+  min-height: 34px;
+  padding: 6px 0;
+  margin: 0;
+  border: none;
+  outline: none;
+  color: white;
+  background: none;
+  font: inherit;
+  line-height: 22px;
+  caret-color: var(--mint);
+  resize: none;
+}
+.prompt button:not(:disabled) {
+  color: var(--mint);
+}
+.shortcuts {
+  gap: 6px 20px;
+  flex-wrap: wrap;
+  margin-top: 5px;
+  font-size: 11px;
+  color: var(--muted);
+}
+@media (max-width: 540px) {
+  .terminalBar,
+  .terminalInput,
+  .transcript {
+    padding-inline: 14px;
+  }
+  .shortcuts {
+    gap: 5px 12px;
+  }
+  .terminalState {
+    margin-right: 4px;
+  }
+}

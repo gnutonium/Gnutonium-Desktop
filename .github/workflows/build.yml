@@ -1,0 +1,115 @@
+name: Desktop builds
+on:
+  workflow_dispatch:
+    inputs:
+      draft:
+        description: Create a draft release from main
+        type: boolean
+        default: false
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: linux
+          - os: macos-15
+            target: macos
+          - os: windows-2025
+            target: windows
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: 1.4.5
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun run test
+      - name: Build installer and portable ZIPs
+        if: matrix.target == 'linux' && github.event_name != 'pull_request'
+        run: bun run build
+      - name: Build native installer
+        if: matrix.target != 'linux' || github.event_name == 'pull_request'
+        run: bun run build:${{ matrix.target }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: gnutonium-${{ matrix.target }}
+          path: |
+            artifacts/*-Gnutonium.zip
+            artifacts/*Setup.tar.gz
+            artifacts/*.dmg
+            artifacts/*Setup.exe
+          compression-level: 0
+          if-no-files-found: error
+
+  draft:
+    if: github.event_name == 'workflow_dispatch' && inputs.draft && github.ref == 'refs/heads/main'
+    needs: desktop
+    runs-on: ubuntu-24.04
+    concurrency: desktop-release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: gnutonium-*
+          merge-multiple: true
+          path: artifacts
+      - name: Verify binaries and prepare checksums
+        working-directory: artifacts
+        run: |
+          shopt -s nullglob
+          mkdir ../dist
+          copy_installer() {
+            [[ $# == 1 && -s "$1" ]] || { echo "Expected one installer, found $#"; exit 1; }
+            cp -- "$1" ../dist/
+          }
+          copy_installer *Setup.tar.gz
+          copy_installer *.dmg
+          copy_installer *Setup.exe
+          for zip in {linux,macos,windows}-{arm64,x64}-Gnutonium.zip; do
+            unzip -tq "$zip"
+            cp -- "$zip" ../dist/
+          done
+          cd ../dist
+          sha256sum -- * > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - name: Upload verified files to a new draft
+        uses: actions/github-script@373c709c69115d41ff229c7e5df9f8788daa9553
+        with:
+          script: |
+            const fs = require('node:fs')
+            const { version } = require('./package.json')
+            const tag = 'v' + version
+            const repo = context.repo
+            const existing = await github.rest.git.listMatchingRefs({ ...repo, ref: 'tags/' + tag })
+            if (existing.data.some(item => item.ref === 'refs/tags/' + tag))
+              throw new Error(tag + ' already exists')
+            const drafts = await github.paginate(github.rest.repos.listReleases, repo)
+            if (drafts.some(release => release.tag_name === tag))
+              throw new Error('A release already exists for ' + tag)
+            const { data: release } = await github.rest.repos.createRelease({
+              ...repo, tag_name: tag, target_commitish: context.sha,
+              name: 'Gnutonium Desktop ' + version, draft: true,
+              body: 'Unsigned builds for Linux, macOS and Windows. See the README for system requirements and launch instructions.'
+            })
+            core.info(release.html_url)
+            for (const name of fs.readdirSync('dist')) {
+              const data = fs.readFileSync('dist/' + name)
+              await github.rest.repos.uploadReleaseAsset({ ...repo, release_id: release.id, name, data })
+            }
