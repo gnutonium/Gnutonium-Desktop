@@ -90,6 +90,8 @@ jobs:
           cd ../dist
           sha256sum -- * > SHA256SUMS
           sha256sum -c SHA256SUMS
+          cat SHA256SUMS
+          sha256sum SHA256SUMS
       - name: Upload verified files to a new draft
         uses: actions/github-script@373c709c69115d41ff229c7e5df9f8788daa9553
         with:
